@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rick's Complex Lab - CUValles</title>
+    <!-- KaTeX -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Creepster&family=Orbitron:wght@400;700&family=Roboto+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --portal-green: #97ce4c;
+            --portal-glow: #e4ff00;
+            --rick-blue: #a6e4f0;
+            --space-bg: #1a1a2e;
+            --panel-bg: rgba(20, 25, 40, 0.85);
+            --border: 1px solid var(--portal-green);
+        }
+
+        body {
+            background-color: var(--space-bg);
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(151, 206, 76, 0.2) 0%, transparent 25%),
+                linear-gradient(rgba(0, 0, 0, 0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 0, 0, 0.5) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        header {
+            text-align: center;
+            padding: 80px 20px;
+            border-bottom: 2px solid var(--portal-green);
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('hero_epic.jpg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.4;
+            z-index: 0;
+            filter: hue-rotate(90deg) contrast(1.2);
+            /* Make it greenish/sci-fi */
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), #1a1a2e);
+            z-index: 1;
+        }
+
+        .udg-logo,
+        .main-title,
+        .student-card {
+            position: relative;
+            z-index: 2;
+        }
+
+        .udg-logo {
+            width: 100px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px #fff);
+        }
+
+        .main-title {
+            font-family: 'Creepster', cursive;
+            font-size: 4rem;
+            color: var(--portal-green);
+            text-shadow: 0 0 15px var(--portal-glow);
+            margin: 0;
+            animation: glitch 2s infinite;
+        }
+
+        .student-card {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--rick-blue);
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px var(--rick-blue);
+            font-family: 'Roboto Mono', monospace;
+            text-align: left;
+            position: relative;
+        }
+
+        .student-card::before {
+            content: "ID CARD C-137";
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: #000;
+            color: var(--rick-blue);
+            padding: 0 10px;
+            font-size: 0.8rem;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #333;
+            padding-bottom: 5px;
+        }
+
+        .data-label {
+            color: #888;
+        }
+
+        .data-val {
+            color: var(--rick-blue);
+            font-weight: bold;
+        }
+
+        /* CONTENT */
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .problem-container {
+            background: var(--panel-bg);
+            border: var(--border);
+            margin-bottom: 50px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 20px rgba(151, 206, 76, 0.1);
+            transition: 0.3s;
+        }
+
+        .problem-container:hover {
+            box-shadow: 0 0 40px rgba(151, 206, 76, 0.3);
+            transform: scale(1.01);
+        }
+
+        .problem-header {
+            background: rgba(151, 206, 76, 0.1);
+            padding: 15px 25px;
+            border-bottom: 1px solid var(--portal-green);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .prob-title {
+            font-size: 1.4rem;
+            color: var(--portal-green);
+        }
+
+        .prob-id {
+            background: var(--portal-green);
+            color: #000;
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-family: 'Roboto Mono';
+        }
+
+        .prob-body {
+            padding: 30px;
+            display: grid;
+            gap: 30px;
+            grid-template-columns: 1.5fr 1fr;
+        }
+
+        @media(max-width: 800px) {
+            .prob-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .eq-display {
+            font-family: 'Roboto Mono', monospace;
+            background: #000;
+            border: 1px solid #444;
+            padding: 20px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            color: #fff;
+            text-align: center;
+        }
+
+        .action-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .portal-btn {
+            background: radial-gradient(circle, var(--portal-glow), var(--portal-green));
+            border: none;
+            padding: 15px;
+            font-family: 'Creepster', cursive;
+            font-size: 1.2rem;
+            color: #000;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 0 20px var(--portal-green);
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+
+        .portal-btn:hover {
+            transform: scale(1.05) rotate(2deg);
+            box-shadow: 0 0 40px var(--portal-green);
+        }
+
+        .solution-box {
+            background: #111;
+            border: 1px solid var(--rick-blue);
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            display: none;
+            animation: expand 0.5s ease-out;
+        }
+
+        .proof-toggle {
+            background: transparent;
+            border: 1px solid #555;
+            color: #888;
+            padding: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-family: 'Roboto Mono';
+            font-size: 0.8rem;
+        }
+
+        .proof-img {
+            width: 100%;
+            margin-top: 10px;
+            border-radius: 6px;
+            display: none;
+            border: 2px solid #333;
+        }
+
+        /* CANVAS */
+        .portal-canvas {
+            width: 100%;
+            height: 250px;
+            background: #050510;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        /* GALLERY */
+        .gallery-section {
+            background: #111;
+            padding: 40px;
+            border-radius: 12px;
+            margin-top: 50px;
+            border: 2px dashed var(--rick-blue);
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            padding-top: 20px;
+        }
+
+        .gallery-item {
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #333;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        /* Lightbox (Simple overlay) */
+        #lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border: 2px solid var(--portal-green);
+            box-shadow: 0 0 50px var(--portal-green);
+        }
+
+        /* ANIMATIONS */
+        @keyframes glitch {
+            0% {
+                transform: skew(0deg);
+            }
+
+            20% {
+                transform: skew(-2deg);
+            }
+
+            40% {
+                transform: skew(2deg);
+            }
+
+            100% {
+                transform: skew(0deg);
+            }
+        }
+
+        @keyframes expand {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header style="background: url('hero_epic.jpg') no-repeat center center; background-size: cover;">
+        <div class="hero-overlay"></div>
+        <img src="udg_logo.png" class="udg-logo" alt="UDG Logo">
+        <h1 class="main-title">Laboratorio Complejo</h1>
+        <div style="color:white; letter-spacing:3px; margin-top:10px; position:relative; z-index:2;">ACTIVIDAD 1 -
+            VARIABLE COMPLEJA</div>
+
+        <div class="student-card">
+            <div class="data-row">
+                <span class="data-label">UNIVERSIDAD:</span>
+                <span class="data-val">GUADALAJARA (CUValles)</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">ALUMNO:</span>
+                <span class="data-val">JOSUE ULISES MORON PASILLAS</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">CÓDIGO:</span>
+                <span class="data-val">216447684</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">CICLO:</span>
+                <span class="data-val">2026-A</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- =======================
+             PROBLEMA 1
+             ======================= -->
+        <div class="problem-container">
+            <div class="problem-header">
+                <div class="prob-title">Producto Complejo</div>
+                <div class="prob-id">#01</div>
+            </div>
+            <div class="prob-body">
+                <div>
+                    <div class="eq-display">
+                        Dados \( z = 2-3i, w = 1+i \)<br>
+                        Calcular: \( z \cdot \bar{w} \)
+                    </div>
+                </div>
+                <div class="action-panel">
+                    <button class="portal-btn" onclick="reveal('sol1')">Abrir Portal de Respuesta</button>
+                    <div id="sol1" class="solution-box">
+                        <p style="color:var(--portal-green);">1. Conjugamos \( w \): \( \bar{w} = 1-i \)</p>
+                        <p>2. Multiplicamos: \( (2-3i)(1-i) \)</p>
+                        <p>3. Resultado: \( 2 - 2i - 3i + 3i^2 = \mathbf{-1 - 5i} \)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =======================
+             PROBLEMA 2
+             ======================= -->
+        <div class="problem-container">
+            <div class="problem-header">
+                <div class="prob-title">Cociente (Racionalización)</div>
+                <div class="prob-id">#02</div>
+            </div>
+            <div class="prob-body">
+                <div>
+                    <div class="eq-display">
+                        Calcular: \( \frac{z}{w} = \frac{2-3i}{1+i} \)
+                    </div>
+                </div>
+                <div class="action-panel">
+                    <button class="portal-btn" onclick="reveal('sol2')">Racionalizar</button>
+                    <div id="sol2" class="solution-box">
+                        <p>Multiplicar por \( \bar{w} = 1-i \):</p>
+                        $$ \frac{(2-3i)(1-i)}{(1+i)(1-i)} = \frac{-1-5i}{2} = \mathbf{-0.5 - 2.5i} $$
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =======================
+             PROBLEMA 3
+             ======================= -->
+        <div class="problem-container">
+            <div class="problem-header">
+                <div class="prob-title">Matriz J</div>
+                <div class="prob-id">#03</div>
+            </div>
+            <div class="prob-body">
+                <div style="grid-column: span 2; text-align:center;">
+                    <p style="color:#aaa;">Definición matricial de la unidad imaginaria \(i\).</p>
+                    <div class="eq-display" style="font-size:2rem; color:var(--rick-blue);">
+                        $$ J = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} $$
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =======================
+             PROBLEMA 4
+             ======================= -->
+        <div class="problem-container">
+            <div class="problem-header">
+                <div class="prob-title">Verificación J²</div>
+                <div class="prob-id">#04</div>
+            </div>
+            <div class="prob-body">
+                <div>
+                    <div class="eq-display">Demostrar \( J^2 = -I \)</div>
+                </div>
+                <div class="action-panel">
+                    <button class="portal-btn" onclick="reveal('sol4')">Ejecutar Multiplicación</button>
+                    <div id="sol4" class="solution-box">
+                        $$ \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} \cdot \begin{pmatrix} 0 & -1 \\ 1 & 0
+                        \end{pmatrix} $$
+                        $$ = \begin{pmatrix} -1 & 0 \\ 0 & -1 \end{pmatrix} = \mathbf{-I} $$
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =======================
+             PROBLEMA 5: SISTEMA
+             ======================= -->
+        <div class="problem-container">
+            <div class="problem-header">
+                <div class="prob-title">Sistema Lineal</div>
+                <div class="prob-id">#05</div>
+            </div>
+            <div class="prob-body">
+                <div>
+                    <div class="eq-display">\( 2z + \bar{z} = 6 - i \)</div>
+                </div>
+                <div class="action-panel">
+                    <button class="portal-btn" onclick="reveal('sol5')">Resolver para z</button>
+                    <div id="sol5" class="solution-box">
+                        <p>1. \( 2(x+iy) + (x-iy) = 6-i \)</p>
+                        <p>2. \( 3x + iy = 6 - i \)</p>
+                        <p style="color:var(--portal-green); font-size:1.2rem;">\(\mathbf{z = 2 - i}\)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =======================
+             PROBLEMA 6: CIRCULO
+             ======================= -->
+        <div class="problem-container">
+            <div class="problem-header">
+                <div class="prob-title">Topología: Círculo</div>
+                <div class="prob-id">#06</div>
+            </div>
+            <div class="prob-body">
+                <div>
+                    <div class="eq-display">$$ |z - 2i| = 1 $$</div>
+                    <p>Lugar geométrico: Círculo de radio 1 centrado en \(2i\).</p>
+                </div>
+                <div class="action-panel">
+                    <canvas id="canvas6" class="portal-canvas"></canvas>
+                    <button class="portal-btn" onclick="drawCircle()"
+                        style="margin-top:10px; font-size:1rem; padding:10px;">Escanear Región</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- =======================
+             PROBLEMA 7: SIMPLIFICACION
+             ======================= -->
+        <div class="problem-container">
+            <div class="problem-header">
+                <div class="prob-title">Simplificación Rectangular</div>
+                <div class="prob-id">#07</div>
+            </div>
+            <div class="prob-body">
+                <div>
+                    <div class="eq-display">$$ E = \frac{i^{15} + 3i^7}{2 - i} $$</div>
+                </div>
+                <div class="action-panel">
+                    <button class="portal-btn" onclick="reveal('sol7')">Simplificar</button>
+                    <div id="sol7" class="solution-box">
+                        <p>\( i^{15} = -i \), \( i^7 = -i \)</p>
+                        <p>Num: \( -i - 3i = -4i \)</p>
+                        <p>Total: \( \frac{-4i(2+i)}{5} = \mathbf{\frac{4-8i}{5}} \)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =======================
+             PROBLEMA 8: RAICES
+             ======================= -->
+        <div class="problem-container">
+            <div class="problem-header">
+                <div class="prob-title">Raíces Cuadradas</div>
+                <div class="prob-id">#08</div>
+            </div>
+            <div class="prob-body">
+                <div>
+                    <div class="eq-display">$$ z^2 = 3 + 4i $$</div>
+                </div>
+                <div class="action-panel">
+                    <button class="portal-btn" onclick="reveal('sol8')">Buscar z</button>
+                    <div id="sol8" class="solution-box">
+                        <p>Resolvemos el sistema no lineal:</p>
+                        $$ z = \pm(2 + i) $$
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =======================
+             PROBLEMA 9: ANILLO
+             ======================= -->
+        <div class="problem-container">
+            <div class="problem-header">
+                <div class="prob-title">Región Anular</div>
+                <div class="prob-id">#09</div>
+            </div>
+            <div class="prob-body">
+                <div>
+                    <div class="eq-display">$$ 1 < |z - 1| \le 3 $$</div>
+                    </div>
+                    <div class="action-panel">
+                        <canvas id="canvas9" class="portal-canvas"></canvas>
+                        <button class="portal-btn" onclick="drawAnnulus()"
+                            style="margin-top:10px; font-size:1rem; padding:10px;">Activar Escáner</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =======================
+             PROBLEMA 10: TRASPUESTA
+             ======================= -->
+            <div class="problem-container">
+                <div class="problem-header">
+                    <div class="prob-title">Demostración Traspuesta</div>
+                    <div class="prob-id">#10</div>
+                </div>
+                <div class="prob-body">
+                    <div>
+                        <div class="eq-display">$$ (M_z)^T = M_{\bar{z}} $$</div>
+                    </div>
+                    <div class="action-panel">
+                        <button class="portal-btn" onclick="reveal('sol10')">Verificar</button>
+                        <div id="sol10" class="solution-box">
+                            <p>Trasponer cambia \(b\) por \(-b\) en las posiciones no diagonales, lo que corresponde al
+                                conjugado.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =======================
+             PROBLEMA 11: PARALELOGRAMO
+             ======================= -->
+            <div class="problem-container">
+                <div class="problem-header">
+                    <div class="prob-title">Ley del Paralelogramo</div>
+                    <div class="prob-id">#11</div>
+                </div>
+                <div class="prob-body">
+                    <div>
+                        <div class="eq-display">$$ |z+w|^2 + |z-w|^2 = 2(|z|^2 + |w|^2) $$</div>
+                    </div>
+                    <div class="action-panel">
+                        <button class="portal-btn" onclick="reveal('sol11')">Demostración</button>
+                        <div id="sol11" class="solution-box">
+                            <p>Desarrollando los módulos al cuadrado usando \( u\bar{u} \), los términos cruzados se
+                                cancelan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =======================
+             GALERÍA DE EVIDENCIA
+             ======================= -->
+            <div class="gallery-section">
+                <h2 class="main-title" style="font-size: 2rem;">ARCHIVOS DE EVIDENCIA</h2>
+                <p style="color:#aaa;">Haz clic para ampliar los apuntes manuales originales.</p>
+                <div class="gallery-grid">
+                    <div class="gallery-item" onclick="openLightbox('gallery_1.jpg')"><img src="gallery_1.jpg"
+                            alt="Nota 1"></div>
+                    <div class="gallery-item" onclick="openLightbox('gallery_2.jpg')"><img src="gallery_2.jpg"
+                            alt="Nota 2"></div>
+                    <div class="gallery-item" onclick="openLightbox('gallery_3.jpg')"><img src="gallery_3.jpg"
+                            alt="Nota 3"></div>
+                    <div class="gallery-item" onclick="openLightbox('gallery_4.jpg')"><img src="gallery_4.jpg"
+                            alt="Nota 4"></div>
+                    <div class="gallery-item" onclick="openLightbox('gallery_5.jpg')"><img src="gallery_5.jpg"
+                            alt="Nota 5"></div>
+                    <div class="gallery-item" onclick="openLightbox('img_prob1_7.jpg')"><img src="img_prob1_7.jpg"
+                            alt="Nota 6"></div>
+                    <div class="gallery-item" onclick="openLightbox('img_prob6.jpg')"><img src="img_prob6.jpg"
+                            alt="Nota 7"></div>
+                    <div class="gallery-item" onclick="openLightbox('img_prob11.jpg')"><img src="img_prob11.jpg"
+                            alt="Nota 8"></div>
+                    <div class="gallery-item" onclick="openLightbox('gallery_extras.jpg')"><img src="gallery_extras.jpg"
+                            alt="Nota Extra"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- LIGHTBOX -->
+        <div id="lightbox" onclick="this.style.display='none'">
+            <img id="lightbox-img" src="">
+        </div>
+
+        <footer>
+            &copy; 2026 Universidad de Guadalajara - Centro Universitario de los Valles<br>
+            Laboratorio de Realidades Alternas
+        </footer>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                renderMathInElement(document.body);
+                drawCircle();
+                drawAnnulus();
+            });
+
+            function reveal(id) {
+                document.getElementById(id).style.display = 'block';
+            }
+
+            function openLightbox(src) {
+                document.getElementById('lightbox-img').src = src;
+                document.getElementById('lightbox').style.display = 'flex';
+            }
+
+            function drawCircle() {
+                const c = document.getElementById('canvas6');
+                const ctx = c.getContext('2d');
+                c.width = c.clientWidth; c.height = c.clientHeight;
+                const w = c.width, h = c.height;
+
+                // Grid
+                ctx.strokeStyle = '#222'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+                // Circle Center (0, 2) -> (w/2, h/2 - 80) Scale 40
+                const cx = w / 2;
+                const cy = h / 2 - 80;
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, 40, 0, Math.PI * 2);
+                ctx.strokeStyle = '#97ce4c'; ctx.lineWidth = 3; ctx.stroke();
+                ctx.fillStyle = 'rgba(151, 206, 76, 0.2)'; ctx.fill();
+
+                // Neon Glow
+                ctx.shadowBlur = 10; ctx.shadowColor = "#97ce4c"; ctx.stroke(); ctx.shadowBlur = 0;
+            }
+
+            function drawAnnulus() {
+                const c = document.getElementById('canvas9');
+                const ctx = c.getContext('2d');
+                c.width = c.clientWidth; c.height = c.clientHeight;
+                const w = c.width, h = c.height;
+
+                const cx = w / 2 + 20; const cy = h / 2;
+
+                // Scanline Effect
+                let scanY = 0;
+                function animateScan() {
+                    ctx.clearRect(0, 0, w, h);
+
+                    // Redraw Shapes
+                    ctx.beginPath(); ctx.arc(cx, cy, 90, 0, Math.PI * 2);
+                    ctx.arc(cx, cy, 30, 0, Math.PI * 2, true);
+                    ctx.fillStyle = 'rgba(0, 243, 255, 0.1)'; ctx.fill();
+
+                    ctx.strokeStyle = '#00f3ff'; ctx.lineWidth = 2; ctx.setLineDash([]);
+                    ctx.beginPath(); ctx.arc(cx, cy, 90, 0, Math.PI * 2); ctx.stroke();
+
+                    ctx.strokeStyle = '#e4ff00'; ctx.setLineDash([5, 5]);
+                    ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI * 2); ctx.stroke();
+
+                    // Scan line
+                    ctx.fillStyle = 'rgba(151, 206, 76, 0.5)';
+                    ctx.fillRect(0, scanY, w, 2);
+                    scanY += 2;
+                    if (scanY > h) scanY = 0;
+                    requestAnimationFrame(animateScan);
+                }
+                animateScan();
+            }
+        </script>
+
+</body>
+
+</html>
